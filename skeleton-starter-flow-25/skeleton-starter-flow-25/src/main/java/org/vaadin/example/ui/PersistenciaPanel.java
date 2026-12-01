@@ -14,6 +14,8 @@ import java.io.BufferedWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 
 public class PersistenciaPanel extends VerticalLayout {
 
@@ -119,6 +121,7 @@ public class PersistenciaPanel extends VerticalLayout {
                     ));
                 }
             }
+            Map<Candidato, SituacaoCandidato> situacoes = new HashMap<>();
             try (BufferedReader br = Files.newBufferedReader(pCandidatos, StandardCharsets.UTF_8)) {
                 br.readLine();
                 String linha;
@@ -134,10 +137,10 @@ public class PersistenciaPanel extends VerticalLayout {
 
                     if (p.length >= 7) {
                         SituacaoCandidato sit = SituacaoCandidato.valueOf(p[6].trim().toUpperCase());
-                        if (sit == SituacaoCandidato.ELEITO || sit == SituacaoCandidato.NAO_ELEITO) {
+                        if (sit != SituacaoCandidato.PRE_CANDIDATO) {
                             c.alterarSituacao(SituacaoCandidato.ELEGIVEL);
+                            situacoes.put(c, sit);
                         }
-                        c.alterarSituacao(sit);
                     }
                     app.getCadastroCandidatos().cadastrar(c);
                 }
@@ -153,6 +156,7 @@ public class PersistenciaPanel extends VerticalLayout {
                     app.getCadastroVotos().cadastrar(new Voto(Integer.parseInt(p[0].trim()), Integer.parseInt(p[1].trim()), c, l));
                 }
             }
+            situacoes.forEach(Candidato::alterarSituacao);
             Notification.show("Dados carregados com sucesso!").addThemeVariants(NotificationVariant.LUMO_SUCCESS);
         } catch (Exception ex) {
             Notification.show("Erro ao carregar dados: " + ex.getMessage()).addThemeVariants(NotificationVariant.LUMO_ERROR);

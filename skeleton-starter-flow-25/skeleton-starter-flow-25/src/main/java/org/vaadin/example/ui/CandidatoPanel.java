@@ -16,7 +16,7 @@ import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextField;
 import org.vaadin.example.dados.*;
 
-public class CandidatoPanel extends VerticalLayout {
+public class CandidatoPanel extends VerticalLayout implements Atualizavel {
 
     private final AppACMEPolling app;
     private final Grid<Candidato> grid = new Grid<>(Candidato.class, false);
@@ -141,6 +141,7 @@ public class CandidatoPanel extends VerticalLayout {
         atualizar();
     }
 
+    @Override
     public void atualizar() {
         comboPartido.setItems(app.getCadastroPartidos().listarTodos());
         comboLocalidade.setItems(app.getCadastroLocalidades().listarTodos());

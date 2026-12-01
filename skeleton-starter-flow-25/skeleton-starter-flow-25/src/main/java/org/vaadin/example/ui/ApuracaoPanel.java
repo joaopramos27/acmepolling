@@ -3,6 +3,7 @@ package org.vaadin.example.ui;
 import org.vaadin.example.aplicacao.AppACMEPolling;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
@@ -13,7 +14,7 @@ import org.vaadin.example.dados.*;
 
 import java.util.*;
 
-public class ApuracaoPanel extends VerticalLayout {
+public class ApuracaoPanel extends VerticalLayout implements Atualizavel {
 
     private final AppACMEPolling app;
     private final ComboBox<Localidade> comboLocalidade = new ComboBox<>("Selecione a Localidade");
@@ -47,8 +48,7 @@ public class ApuracaoPanel extends VerticalLayout {
 
         for (Voto v : app.getCadastroVotos().listarTodos()) {
             Candidato c = v.getCandidato();
-            if (v.getLocalidade().getCep().equals(localidade.getCep())
-                    && (c.getSituacao() == SituacaoCandidato.ELEGIVEL || c.getSituacao() == SituacaoCandidato.ELEITO)) {
+            if (v.getLocalidade().getCep().equals(localidade.getCep()) && votoValido(c)) {
                 contagem.merge(c, 1, Integer::sum);
                 ultimaHora.merge(c, v.getHora(), Math::max);
             }
@@ -69,6 +69,23 @@ public class ApuracaoPanel extends VerticalLayout {
             resultadoEleito.setText("Eleito: " + eleito.getDescricao()
                     + " | Votos válidos: " + contagem.get(eleito)
                     + " | Último voto às " + ultimaHora.get(eleito) + "h");
+
+            boolean temElegivel = localidade.getCandidatos().stream()
+                    .anyMatch(c -> c.getSituacao() == SituacaoCandidato.ELEGIVEL);
+            if (temElegivel) {
+                new ConfirmDialog("Encerrar apuração", "Depois disso não entram novos votos aqui.",
+                        "Encerrar", ev -> {
+                            for (Candidato c : localidade.getCandidatos()) {
+                                c.alterarSituacao(c == eleito ? SituacaoCandidato.ELEITO
+                                        : SituacaoCandidato.NAO_ELEITO);
+                            }
+                            resultadoEleito.setText("Eleito: " + eleito.getDescricao()
+                                    + " | Votos válidos: " + contagem.get(eleito)
+                                    + " | Último voto às " + ultimaHora.get(eleito) + "h");
+                            Notification.show("Apuração encerrada para " + localidade.getNome() + "!")
+                                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                        }, "Cancelar", ev -> {}).open();
+            }
         }
     }
 
@@ -85,7 +102,7 @@ public class ApuracaoPanel extends VerticalLayout {
 
         for (Voto v : app.getCadastroVotos().listarTodos()) {
             Candidato c = v.getCandidato();
-            if (c.getSituacao() == SituacaoCandidato.ELEGIVEL || c.getSituacao() == SituacaoCandidato.ELEITO) {
+            if (votoValido(c)) {
                 Partido p = c.getPartido();
                 votosPorPartido.merge(p, 1, Integer::sum);
                 candidatosComVoto.computeIfAbsent(p, k -> new LinkedHashSet<>()).add(c);
@@ -111,6 +128,14 @@ public class ApuracaoPanel extends VerticalLayout {
         resultadoPartido.setText(sb.toString());
     }
 
+    private boolean votoValido(Candidato c) {
+        SituacaoCandidato s = c.getSituacao();
+        return s == SituacaoCandidato.ELEGIVEL
+                || s == SituacaoCandidato.ELEITO
+                || s == SituacaoCandidato.NAO_ELEITO;
+    }
+
+    @Override
     public void atualizar() {
         comboLocalidade.setItems(app.getCadastroLocalidades().listarTodos());
     }

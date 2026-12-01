@@ -13,7 +13,7 @@ import org.vaadin.example.dados.Candidato;
 import org.vaadin.example.dados.Localidade;
 import org.vaadin.example.dados.Voto;
 
-public class VotoPanel extends VerticalLayout {
+public class VotoPanel extends VerticalLayout implements Atualizavel {
 
     private final AppACMEPolling app;
     private final Grid<Voto> grid = new Grid<>(Voto.class, false);
@@ -60,6 +60,7 @@ public class VotoPanel extends VerticalLayout {
         atualizar();
     }
 
+    @Override
     public void atualizar() {
         comboCandidato.setItems(app.getCadastroCandidatos().listarTodos());
         comboLocalidade.setItems(app.getCadastroLocalidades().listarTodos());

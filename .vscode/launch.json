@@ -1,0 +1,12 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Executar ACMEPolling (Vaadin)",
+            "request": "launch",
+            "mainClass": "org.vaadin.example.Main",
+            "cwd": "${workspaceFolder}/skeleton-starter-flow-25/skeleton-starter-flow-25"
+        }
+    ]
+}

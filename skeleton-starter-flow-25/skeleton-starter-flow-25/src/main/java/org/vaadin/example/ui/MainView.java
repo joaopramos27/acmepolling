@@ -45,7 +45,13 @@ public class MainView extends AppLayout {
 
         Tabs menu = new Tabs(paginas.keySet().toArray(new Tab[0]));
         menu.setOrientation(Tabs.Orientation.VERTICAL);
-        menu.addSelectedChangeListener(e -> setContent(paginas.get(e.getSelectedTab())));
+        menu.addSelectedChangeListener(e -> {
+            Component pagina = paginas.get(e.getSelectedTab());
+            if (pagina instanceof Atualizavel atualizavel) {
+                atualizavel.atualizar();
+            }
+            setContent(pagina);
+        });
 
         setContent(paginas.values().iterator().next());
 

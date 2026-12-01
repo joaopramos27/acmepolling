@@ -14,7 +14,7 @@ import org.vaadin.example.dados.Candidato;
 
 import java.util.stream.Collectors;
 
-public class PartidoPanel extends VerticalLayout {
+public class PartidoPanel extends VerticalLayout implements Atualizavel {
 
     private final AppACMEPolling app;
     private final Grid<Partido> grid = new Grid<>(Partido.class, false);
@@ -34,7 +34,7 @@ public class PartidoPanel extends VerticalLayout {
                         new Partido(campoCodigo.getValue(), campoNome.getValue().trim()));
                 campoCodigo.clear();
                 campoNome.clear();
-                atualizarGrid();
+                atualizar();
                 Notification.show("Partido cadastrado!").addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             } catch (Exception ex) {
                 Notification.show("Erro: " + ex.getMessage()).addThemeVariants(NotificationVariant.LUMO_ERROR);
@@ -48,11 +48,15 @@ public class PartidoPanel extends VerticalLayout {
                 .collect(Collectors.joining(" | "))).setHeader("Candidatos");
 
         add(new HorizontalLayout(campoCodigo, campoNome, btnCadastrar), grid);
-        atualizarGrid();
+        atualizar();
     }
 
-    public void atualizarGrid() {
+    @Override
+    public void atualizar() {
         var lista = app.getCadastroPartidos().listarTodos();
         grid.setItems(lista);
+        if (lista.isEmpty()) {
+            Notification.show("Nenhum partido cadastrado.").addThemeVariants(NotificationVariant.LUMO_ERROR);
+        }
     }
 }

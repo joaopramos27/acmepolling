@@ -15,7 +15,7 @@ import org.vaadin.example.dados.TipoLocalidade;
 
 import java.util.stream.Collectors;
 
-public class LocalidadePanel extends VerticalLayout {
+public class LocalidadePanel extends VerticalLayout implements Atualizavel {
 
     private final AppACMEPolling app;
     private final Grid<Localidade> grid = new Grid<>(Localidade.class, false);
@@ -68,6 +68,7 @@ public class LocalidadePanel extends VerticalLayout {
         atualizar();
     }
 
+    @Override
     public void atualizar() {
         var lista = app.getCadastroLocalidades().listarTodos();
         grid.setItems(lista);
